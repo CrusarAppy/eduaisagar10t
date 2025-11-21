@@ -18,8 +18,8 @@ export const GenerateNotesInputSchema = z.object({
 export type GenerateNotesInput = z.infer<typeof GenerateNotesInputSchema>;
 
 export const GenerateNotesOutputSchema = z.object({
-  shortNotes: z.string().describe('Concise notes for quick revision.'),
-  longNotes: z.string().describe('Detailed, comprehensive notes.'),
+  shortNotes: z.string().describe('Concise notes for quick revision, formatted as Markdown.'),
+  longNotes: z.string().describe('Detailed, comprehensive notes, formatted as Markdown.'),
   definitions: z
     .array(z.object({ term: z.string(), definition: z.string() }))
     .describe('A list of key terms and their definitions.'),
@@ -46,18 +46,19 @@ const prompt = ai.definePrompt({
   name: 'generateNotesPrompt',
   input: { schema: GenerateNotesInputSchema },
   output: { schema: GenerateNotesOutputSchema },
-  prompt: `You are an expert educator creating study materials for a student.
+  prompt: `You are an expert educator creating study materials for a Class 9/10 student.
 Generate a complete set of study notes for the subject "{{subject}}", focusing on the chapter "{{chapter}}".
 
-Please provide the following sections:
-1.  **Short Notes:** A brief overview for quick revision.
-2.  **Long Notes:** Detailed and comprehensive explanation of all topics in the chapter.
-3.  **Definition List:** A list of important terms and their definitions.
-4.  **Formula List:** A list of all relevant formulas with brief explanations (if the subject is Math or Science, otherwise this can be empty).
-5.  **Examples:** A few worked-out examples to illustrate key concepts.
-6.  **Important for SEE Exam:** A list of key points and potential questions that are highly relevant for the Secondary Education Examination (SEE).
+Please provide the following sections, ensuring the output is clear, well-structured, and easy to understand:
 
-Format the output clearly with Markdown.
+1.  **Short Notes:** Create a brief, point-form overview of the chapter's main topics. This should be perfect for quick revision. Use Markdown for lists.
+2.  **Long Notes:** Write a detailed and comprehensive explanation of all topics in the chapter. Use headings, subheadings, bold text, and lists with Markdown to structure the content logically.
+3.  **Definition List:** Identify and list important terms from the chapter with their clear and simple definitions.
+4.  **Formula List:** If the subject is Math or Science, list all relevant formulas. For each formula, provide a brief explanation of what it represents and the variables involved. If not applicable, return an empty array.
+5.  **Examples:** Provide a few worked-out examples that illustrate key concepts or problem-solving techniques. Explain each step of the example.
+6.  **Important for SEE Exam:** List key points, potential questions, and topics that are highly relevant for the Secondary Education Examination (SEE).
+
+Format all text-based outputs (shortNotes, longNotes) using Markdown for readability.
 `,
 });
 

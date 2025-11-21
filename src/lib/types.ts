@@ -1,4 +1,6 @@
 import type { Timestamp } from 'firebase/firestore';
+import type { GenerateNotesOutput } from '@/ai/flows/generate-notes';
+import type { GeneratePracticeQuestionsOutput } from '@/ai/flows/generate-practice-questions';
 
 export interface Message {
   id: string;
@@ -12,7 +14,7 @@ export interface Note {
     id: string;
     subject: string;
     chapter: string;
-    content: Record<string, any>;
+    content: GenerateNotesOutput;
     timestamp: Timestamp;
 }
 
@@ -20,6 +22,7 @@ export interface Summary {
     id: string;
     text: string;
     type: 'short' | 'detailed';
+    originalText: string;
     timestamp: Timestamp;
 }
 
@@ -27,8 +30,8 @@ export interface QuestionSet {
     id: string;
     subject: string;
     chapter: string;
-    questions: Record<string, any>;
-    answers: Record<string, any>;
+    difficulty: 'Easy' | 'Medium' | 'Hard';
+    questions: GeneratePracticeQuestionsOutput;
     timestamp: Timestamp;
 }
 

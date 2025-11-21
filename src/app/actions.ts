@@ -3,27 +3,27 @@
 import {
   generateChapterSummary,
   type GenerateChapterSummaryInput,
+  type GenerateChapterSummaryOutput,
 } from '@/ai/flows/generate-chapter-summary';
 import {
   generateNotes,
   type GenerateNotesInput,
+  type GenerateNotesOutput,
 } from '@/ai/flows/generate-notes';
 import {
   generatePracticeQuestions,
   type GeneratePracticeQuestionsInput,
+  type GeneratePracticeQuestionsOutput,
 } from '@/ai/flows/generate-practice-questions';
 import {
   summarizeSelectedText,
   type SummarizeSelectedTextInput,
 } from '@/ai/flows/summarize-selected-text';
-import { clearChatHistory } from '@/lib/firestore';
-
-// Hardcoded user ID for guest access
-const GUEST_USER_ID = 'guest_user';
+import { clearChatHistory, saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
 
 export async function handleClearChat() {
   try {
-    await clearChatHistory(GUEST_USER_ID);
+    await clearChatHistory();
     return { success: true };
   } catch (error) {
     console.error('Failed to clear chat:', error);
@@ -45,10 +45,18 @@ export async function getSummaryForText(text: string) {
   }
 }
 
-export async function getChapterSummary(text: string) {
+export async function getChapterSummary(text: string): Promise<{ success: boolean } & (GenerateChapterSummaryOutput | { error: string })> {
   try {
     const input: GenerateChapterSummaryInput = { chapterText: text };
     const result = await generateChapterSummary(input);
+    
+    // Save the detailed summary to Firestore
+    await saveSummary({
+      text: result.summaryDetailed,
+      type: 'detailed',
+      originalText: text,
+    });
+
     return { success: true, ...result };
   } catch (error) {
     console.error('Chapter summarization error:', error);
@@ -59,10 +67,17 @@ export async function getChapterSummary(text: string) {
   }
 }
 
-export async function getNotes(subject: string, chapter: string) {
+export async function getNotes(subject: string, chapter: string): Promise<{ success: boolean } & (GenerateNotesOutput | { error: string })> {
   try {
     const input: GenerateNotesInput = { subject, chapter };
     const result = await generateNotes(input);
+    
+    await saveNote({
+      subject,
+      chapter,
+      content: result,
+    });
+
     return { success: true, ...result };
   } catch (error) {
     console.error('Notes generation error:', error);
@@ -77,7 +92,7 @@ export async function getPracticeQuestions(
   subject: string,
   chapter: string,
   difficulty: 'Easy' | 'Medium' | 'Hard'
-) {
+): Promise<{ success: boolean } & (GeneratePracticeQuestionsOutput | { error: string })> {
   try {
     const input: GeneratePracticeQuestionsInput = {
       subject,
@@ -85,6 +100,14 @@ export async function getPracticeQuestions(
       difficulty,
     };
     const result = await generatePracticeQuestions(input);
+    
+    await saveQuestionSet({
+      subject,
+      chapter,
+      difficulty,
+      questions: result,
+    });
+
     return { success: true, ...result };
   } catch (error) {
     console.error('Practice questions generation error:', error);

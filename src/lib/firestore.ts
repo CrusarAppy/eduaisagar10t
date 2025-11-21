@@ -2,7 +2,6 @@ import {
   addDoc,
   collection,
   query,
-  where,
   orderBy,
   onSnapshot,
   serverTimestamp,
@@ -10,18 +9,18 @@ import {
   getDocs,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Message } from './types';
+import type { Message, Note, Summary, QuestionSet } from './types';
 
-const CHAT_ID = 'default'; // Assuming one main chat per user for simplicity
+// Hardcoded user ID for guest access
+const GUEST_USER_ID = 'guest_user';
 
 // Get the stream of messages for a user
 export const getMessagesStream = (
-  userId: string,
   callback: (messages: Message[]) => void
 ) => {
   const messagesCol = collection(
     db,
-    `users/${userId}/chats/${CHAT_ID}/messages`
+    `users/${GUEST_USER_ID}/chats/default/messages`
   );
   const q = query(messagesCol, orderBy('timestamp', 'asc'));
 
@@ -36,16 +35,15 @@ export const getMessagesStream = (
 
 // Add a new message to the user's chat
 export const addMessage = async (
-  userId: string,
   text: string,
   sender: 'user' | 'ai'
 ) => {
   const messagesCol = collection(
     db,
-    `users/${userId}/chats/${CHAT_ID}/messages`
+    `users/${GUEST_USER_ID}/chats/default/messages`
   );
   await addDoc(messagesCol, {
-    userId,
+    userId: GUEST_USER_ID,
     text,
     sender,
     timestamp: serverTimestamp(),
@@ -53,10 +51,10 @@ export const addMessage = async (
 };
 
 // Clear all messages for a user
-export const clearChatHistory = async (userId: string) => {
+export const clearChatHistory = async () => {
   const messagesCol = collection(
     db,
-    `users/${userId}/chats/${CHAT_ID}/messages`
+    `users/${GUEST_USER_ID}/chats/default/messages`
   );
   const q = query(messagesCol);
   const snapshot = await getDocs(q);
@@ -71,4 +69,31 @@ export const clearChatHistory = async (userId: string) => {
   });
 
   await batch.commit();
+};
+
+// Save generated notes
+export const saveNote = async (noteData: Omit<Note, 'id' | 'timestamp'>) => {
+  const notesCol = collection(db, `users/${GUEST_USER_ID}/notes`);
+  await addDoc(notesCol, {
+    ...noteData,
+    timestamp: serverTimestamp(),
+  });
+};
+
+// Save a generated summary
+export const saveSummary = async (summaryData: Omit<Summary, 'id' | 'timestamp'>) => {
+  const summariesCol = collection(db, `users/${GUEST_USER_ID}/summaries`);
+  await addDoc(summariesCol, {
+    ...summaryData,
+    timestamp: serverTimestamp(),
+  });
+};
+
+// Save a generated question set
+export const saveQuestionSet = async (questionSetData: Omit<QuestionSet, 'id' | 'timestamp'>) => {
+    const questionsCol = collection(db, `users/${GUEST_USER_ID}/questions`);
+    await addDoc(questionsCol, {
+        ...questionSetData,
+        timestamp: serverTimestamp(),
+    });
 };
