@@ -18,9 +18,12 @@ import {
 } from '@/ai/flows/summarize-selected-text';
 import { clearChatHistory } from '@/lib/firestore';
 
-export async function handleClearChat(userId: string) {
+// Hardcoded user ID for guest access
+const GUEST_USER_ID = 'guest_user';
+
+export async function handleClearChat() {
   try {
-    await clearChatHistory(userId);
+    await clearChatHistory(GUEST_USER_ID);
     return { success: true };
   } catch (error) {
     console.error('Failed to clear chat:', error);
