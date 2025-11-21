@@ -6,10 +6,6 @@ import {
   type GenerateChapterSummaryOutput,
 } from '@/ai/flows/generate-chapter-summary';
 import {
-  generateNotes,
-  type GenerateNotesOutput,
-} from '@/ai/flows/generate-notes';
-import {
   generatePracticeQuestions,
   type GeneratePracticeQuestionsOutput,
 } from '@/ai/flows/generate-practice-questions';
@@ -54,27 +50,6 @@ export async function getChapterSummary(text: string): Promise<{ success: boolea
     return {
       success: false,
       error: 'Sorry, I could not summarize the chapter.',
-    };
-  }
-}
-
-export async function getNotes(subject: string, chapter: string): Promise<{ success: boolean } & (GenerateNotesOutput | { error: string })> {
-  try {
-    const input = { subject, chapter };
-    const result = await generateNotes(input);
-    
-    await saveNote({
-      subject,
-      chapter,
-      content: result,
-    });
-
-    return { success: true, ...result };
-  } catch (error) {
-    console.error('Notes generation error:', error);
-    return {
-      success: false,
-      error: 'Sorry, I could not generate notes.',
     };
   }
 }

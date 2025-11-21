@@ -1,5 +1,4 @@
 import type { Timestamp } from 'firebase/firestore';
-import type { GenerateNotesOutput } from '@/ai/flows/generate-notes';
 import type { GeneratePracticeQuestionsOutput } from '@/ai/flows/generate-practice-questions';
 
 export interface Message {
@@ -14,7 +13,7 @@ export interface Note {
     id: string;
     subject: string;
     chapter: string;
-    content: GenerateNotesOutput;
+    content: any; // Simplified for new offline notes
     timestamp: Timestamp;
 }
 
