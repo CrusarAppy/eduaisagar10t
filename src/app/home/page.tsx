@@ -21,44 +21,38 @@ const features = [
   {
     title: 'AI Notes Generator',
     description: 'Generate comprehensive notes on any topic.',
-    icon: <Book className="h-8 w-8" />,
+    icon: <Book className="h-8 w-8 text-primary" />,
     href: '/ai-notes-generator',
-    color: 'bg-blue-100 text-blue-600',
   },
   {
     title: 'Chapter Summary',
     description: 'Summarize long texts and paragraphs.',
-    icon: <ClipboardList className="h-8 w-8" />,
+    icon: <ClipboardList className="h-8 w-8 text-primary" />,
     href: '/chapter-summary',
-    color: 'bg-green-100 text-green-600',
   },
   {
     title: 'Practice Questions',
     description: 'Create practice questions for any chapter.',
-    icon: <FileQuestion className="h-8 w-8" />,
+    icon: <FileQuestion className="h-8 w-8 text-primary" />,
     href: '/practice-questions',
-    color: 'bg-yellow-100 text-yellow-600',
   },
   {
     title: 'AI Answer Checker',
     description: 'Get your answers checked by AI.',
-    icon: <GraduationCap className="h-8 w-8" />,
+    icon: <GraduationCap className="h-8 w-8 text-primary" />,
     href: '/ai-answer-checker',
-    color: 'bg-purple-100 text-purple-600',
   },
   {
     title: 'Daily Study Schedule',
     description: 'Let AI create a personalized study plan for you.',
-    icon: <CalendarDays className="h-8 w-8" />,
+    icon: <CalendarDays className="h-8 w-8 text-primary" />,
     href: '/study-schedule',
-    color: 'bg-red-100 text-red-600',
   },
   {
     title: 'Saved Notes / History',
     description: 'View your saved notes and history.',
-    icon: <History className="h-8 w-8" />,
+    icon: <History className="h-8 w-8 text-primary" />,
     href: '/history',
-    color: 'bg-indigo-100 text-indigo-600',
   },
 ];
 
@@ -75,10 +69,10 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((feature) => (
             <Link href={feature.href} key={feature.title}>
-              <Card className="flex h-full flex-col justify-between transition-transform hover:scale-105 hover:shadow-lg">
+              <Card className="flex h-full flex-col justify-between transition-transform hover:scale-105 hover:shadow-lg dark:hover:shadow-primary/10">
                 <CardHeader>
                   <div
-                    className={`mb-4 flex h-16 w-16 items-center justify-center rounded-lg ${feature.color}`}
+                    className="mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10"
                   >
                     {feature.icon}
                   </div>
