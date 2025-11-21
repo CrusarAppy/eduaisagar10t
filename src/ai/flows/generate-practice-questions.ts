@@ -36,16 +36,16 @@ const QuestionAnswerSchema = z.object({
 });
 
 const GeneratePracticeQuestionsOutputSchema = z.object({
-  mcqs: z.array(McqSchema).describe('Multiple choice questions.'),
+  mcqs: z.array(McqSchema).describe('An array of 5 multiple choice questions.'),
   shortQuestions: z
     .array(QuestionAnswerSchema)
-    .describe('Short answer questions with solutions.'),
+    .describe('An array of 5 short answer questions with solutions.'),
   longQuestions: z
     .array(QuestionAnswerSchema)
-    .describe('Long answer questions with solutions.'),
+    .describe('An array of 3 long answer questions with detailed solutions.'),
   numericalProblems: z
     .array(QuestionAnswerSchema)
-    .describe('Numerical problems with solutions (if applicable).'),
+    .describe('An array of 3 numerical problems with step-by-step solutions (if applicable to the subject).'),
 });
 
 export type GeneratePracticeQuestionsOutput = z.infer<
@@ -62,17 +62,19 @@ const prompt = ai.definePrompt({
   name: 'generatePracticeQuestionsPrompt',
   input: { schema: GeneratePracticeQuestionsInputSchema },
   output: { schema: GeneratePracticeQuestionsOutputSchema },
-  prompt: `You are a helpful assistant that generates practice questions for students for subject: {{subject}}.
+  prompt: `You are an expert question generator for students of class 9 and 10. Your task is to create a well-structured set of practice questions for a specific subject and chapter, based on the provided difficulty level.
 
-  Generate a set of practice questions for the chapter: "{{chapter}}" with a difficulty level of "{{difficulty}}".
+Subject: {{subject}}
+Chapter: "{{chapter}}"
+Difficulty: "{{difficulty}}"
 
-  Include the following types of questions:
-  1. Multiple Choice Questions (MCQs)
-  2. Short Questions
-  3. Long Questions
-  4. Numerical Problems (if the subject is Math or Science, otherwise return an empty array)
+Please generate the following types of questions:
+1.  **Multiple Choice Questions (5 questions):** Each with four options and a clear correct answer.
+2.  **Short Answer Questions (5 questions):** Questions that require a brief, concise answer. Provide a model answer for each.
+3.  **Long Answer Questions (3 questions):** Questions that require a more detailed, explanatory answer. Provide a comprehensive model answer for each.
+4.  **Numerical Problems (3 problems):** If the subject is Math, Physics, or Chemistry, create numerical problems. If not applicable, return an empty array. Provide a full, step-by-step solution for each problem.
 
-  Provide answers and solutions for all questions.
+Ensure the questions are relevant to the topic and the difficulty level is appropriate. Format the answers clearly.
   `,
 });
 
