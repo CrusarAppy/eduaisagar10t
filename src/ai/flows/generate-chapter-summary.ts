@@ -23,11 +23,6 @@ export type GenerateChapterSummaryInput = z.infer<
 
 const GenerateChapterSummaryOutputSchema = z.object({
   summary: z.string().describe('The generated summary.'),
-  // Keeping the old structure to avoid breaking the UI for now, but will only populate summary.
-  summaryShort: z.string(),
-  summaryDetailed: z.string(),
-  keywords: z.array(z.string()),
-  examExplanation: z.string(),
 });
 
 export type GenerateChapterSummaryOutput = z.infer<
@@ -69,13 +64,7 @@ export async function generateChapterSummary(
     // --- STEP 4: Final output ---
     const final_output = `📘 Chapter Summary\n\n${summary}`;
 
-    // Return the summary in the expected object structure.
-    // We will only use `summaryDetailed` on the frontend for now.
     return {
         summary: final_output,
-        summaryShort: summary_sentences.slice(0,1).join('. '),
-        summaryDetailed: final_output,
-        keywords: [], // Keyword extraction is not part of the new logic
-        examExplanation: '' // Exam explanation is not part of the new logic
     };
 }

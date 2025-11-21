@@ -18,6 +18,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { CalendarDays, RefreshCw } from 'lucide-react';
+import { saveHistory } from '@/lib/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const studyTopics: Record<string, string[]> = {
     "Computer Network": [
@@ -61,7 +63,9 @@ function generateDailySchedule(): ScheduleItem[] {
     const schedule: ScheduleItem[] = [];
     for (const subject in studyTopics) {
         const topics = studyTopics[subject];
-        const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+        // A simple pseudo-random number generator that works on the server and client
+        const index = Math.floor((new Date().getMilliseconds() / 1000) * topics.length);
+        const randomTopic = topics[index];
         schedule.push({ subject, topic: randomTopic });
     }
     return schedule;
@@ -70,13 +74,20 @@ function generateDailySchedule(): ScheduleItem[] {
 
 export default function StudySchedulePage() {
   const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
+  const { toast } = useToast();
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setSchedule(generateDailySchedule());
+    await saveHistory('All Topics', 'schedule');
+    toast({ title: 'Activity Saved', description: 'Saved "Viewed Daily Schedule" to history.' });
   };
 
   useEffect(() => {
-    handleGenerate();
+    const generateOnLoad = async () => {
+        setSchedule(generateDailySchedule());
+        await saveHistory('All Topics', 'schedule');
+    }
+    generateOnLoad();
   }, []);
 
   return (

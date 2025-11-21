@@ -23,7 +23,8 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { getChapterSummary, type GenerateChapterSummaryOutput } from '@/app/actions';
+import { getChapterSummary } from '@/app/actions';
+import type { GenerateChapterSummaryOutput } from '@/ai/flows/generate-chapter-summary';
 
 const formSchema = z.object({
   chapterText: z.string().min(50, { message: 'Please enter at least 50 characters to summarize.' }),
@@ -48,10 +49,11 @@ export default function ChapterSummaryPage() {
     setSummary(null);
     const result = await getChapterSummary(data.chapterText);
     if (result.success) {
-      setSummary(result);
+      // The type assertion is safe because success: true guarantees the result is not an error
+      setSummary(result as GenerateChapterSummaryOutput);
       toast({
         title: 'Summary Generated!',
-        description: 'Your chapter summary is ready.',
+        description: 'Your chapter summary is ready and saved to history.',
       });
     } else {
       toast({
@@ -130,8 +132,8 @@ export default function ChapterSummaryPage() {
           <CardContent className="space-y-6">
              <div>
               <div className="prose max-w-none relative">
-                 <p dangerouslySetInnerHTML={{ __html: summary.summaryDetailed.replace(/\n/g, '<br />') }} />
-                 <Button variant="ghost" size="icon" className="absolute top-0 right-0" onClick={() => handleCopy(summary.summaryDetailed)}>
+                 <p dangerouslySetInnerHTML={{ __html: summary.summary.replace(/\n/g, '<br />') }} />
+                 <Button variant="ghost" size="icon" className="absolute top-0 right-0" onClick={() => handleCopy(summary.summary)}>
                     <Copy className="h-4 w-4" />
                 </Button>
               </div>

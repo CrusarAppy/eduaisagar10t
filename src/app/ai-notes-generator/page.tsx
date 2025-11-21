@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { BookText } from 'lucide-react';
+import { saveHistory } from '@/lib/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 // Pre-made notes based on the provided Python script
 const notesDb: Record<string, string> = {
@@ -52,7 +54,7 @@ Example: Stack of plates.
   "class and object": `
 📘 C++ – Class & Object
 Class = Blueprint of data & functions.
-Object = Instance of a class.
+Object = Instance of a a class.
 Example:
 class Student { };
 `,
@@ -75,6 +77,7 @@ type FormData = z.infer<typeof formSchema>;
 
 export default function NotesLookupPage() {
   const [notes, setNotes] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -83,9 +86,11 @@ export default function NotesLookupPage() {
     },
   });
 
-  const onSubmit: SubmitHandler<FormData> = (data) => {
+  const onSubmit: SubmitHandler<FormData> = async (data) => {
     const result = getNotes(data.topic);
     setNotes(result);
+    await saveHistory(data.topic, 'notes');
+    toast({ title: 'Activity Saved', description: `Saved "Viewed Notes" for ${data.topic} to history.` });
   };
 
   return (

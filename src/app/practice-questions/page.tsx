@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { FileQuestion } from 'lucide-react';
+import { saveHistory } from '@/lib/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const questionsDb: Record<string, string[]> = {
   "computer network": [
@@ -78,6 +80,7 @@ type FormData = z.infer<typeof formSchema>;
 
 export default function PracticeQuestionsPage() {
   const [questions, setQuestions] = useState<string[] | string | null>(null);
+  const { toast } = useToast();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -86,9 +89,11 @@ export default function PracticeQuestionsPage() {
     },
   });
 
-  const onSubmit: SubmitHandler<FormData> = (data) => {
+  const onSubmit: SubmitHandler<FormData> = async (data) => {
     const result = getPracticeQuestions(data.topic);
     setQuestions(result);
+    await saveHistory(data.topic, 'practice');
+    toast({ title: 'Activity Saved', description: `Saved "Practice Questions" for ${data.topic} to history.` });
   };
 
   return (

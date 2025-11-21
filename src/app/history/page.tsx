@@ -11,7 +11,7 @@ import {
 import { getHistory } from '@/lib/firestore';
 import type { HistoryItem } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, FileQuestion, History as HistoryIcon } from 'lucide-react';
+import { ClipboardList, FileQuestion, History as HistoryIcon, BookOpen, Calendar, Edit } from 'lucide-react';
 
 export default function HistoryPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -29,29 +29,48 @@ export default function HistoryPage() {
 
   const renderIcon = (type: HistoryItem['type']) => {
     switch (type) {
-      case 'summary':
-        return <ClipboardList className="h-6 w-6 text-primary" />;
-      case 'questions':
+      case 'notes':
+        return <BookOpen className="h-6 w-6 text-primary" />;
+      case 'practice':
         return <FileQuestion className="h-6 w-6 text-primary" />;
+      case 'schedule':
+        return <Calendar className="h-6 w-6 text-primary" />;
+      case 'summary':
+        return <Edit className="h-6 w-6 text-primary" />;
       default:
         return <HistoryIcon className="h-6 w-6 text-primary" />;
     }
   }
 
   const renderContent = (item: HistoryItem) => {
-    if (item.type === 'summary') {
-      return <p className="text-sm text-muted-foreground line-clamp-3">{item.text}</p>
+    let actionText = '';
+    let topicText = '';
+
+    switch(item.type) {
+        case 'notes':
+            actionText = 'Viewed Notes';
+            topicText = `Topic: ${item.topic}`;
+            break;
+        case 'practice':
+            actionText = 'Generated Practice Questions';
+            topicText = `Topic: ${item.topic}`;
+            break;
+        case 'schedule':
+            actionText = 'Generated Daily Schedule';
+            topicText = `For all topics`;
+            break;
+        case 'summary':
+            actionText = 'Generated Summary';
+            topicText = `From provided text.`;
+            break;
     }
-    if (item.type === 'questions') {
-      return (
-         <div className="text-sm text-muted-foreground">
-            <p><strong>Subject:</strong> {item.subject}</p>
-            <p><strong>Chapter:</strong> {item.chapter}</p>
-            <p><strong>Difficulty:</strong> {item.difficulty}</p>
+
+    return (
+        <div>
+            <p className="font-semibold">{actionText}</p>
+            <p className="text-sm text-muted-foreground">{topicText}</p>
         </div>
-      )
-    }
-    return null;
+    )
   }
 
   return (
@@ -89,13 +108,10 @@ export default function HistoryPage() {
                   </div>
                   <div className="flex-1">
                     <div className="flex justify-between">
-                        <p className="font-semibold capitalize">{item.type}</p>
-                        <p className="text-xs text-muted-foreground">
+                        {renderContent(item)}
+                        <p className="text-xs text-muted-foreground whitespace-nowrap">
                             {new Date(item.timestamp.seconds * 1000).toLocaleString()}
                         </p>
-                    </div>
-                    <div className="mt-2">
-                      {renderContent(item)}
                     </div>
                   </div>
                 </div>

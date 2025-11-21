@@ -1,6 +1,33 @@
 import type { Timestamp } from 'firebase/firestore';
-import type { GeneratePracticeQuestionsOutput } from '@/ai/flows/generate-practice-questions';
 
+export type HistoryItemType = 'notes' | 'practice' | 'schedule' | 'summary';
+
+export interface BaseHistoryItem {
+    id: string;
+    type: HistoryItemType;
+    topic: string;
+    action: string;
+    timestamp: Timestamp;
+}
+
+export interface NoteHistoryItem extends BaseHistoryItem {
+    type: 'notes';
+}
+export interface PracticeHistoryItem extends BaseHistoryItem {
+    type: 'practice';
+}
+export interface ScheduleHistoryItem extends BaseHistoryItem {
+    type: 'schedule';
+}
+
+export interface SummaryHistoryItem extends BaseHistoryItem {
+    type: 'summary';
+}
+
+
+export type HistoryItem = NoteHistoryItem | PracticeHistoryItem | ScheduleHistoryItem | SummaryHistoryItem;
+
+// The following types are kept for reference but are not the primary history type
 export interface Message {
   id: string;
   text: string;
@@ -8,35 +35,6 @@ export interface Message {
   timestamp: Timestamp;
   userId: string;
 }
-
-export interface Note {
-    id: string;
-    subject: string;
-    chapter: string;
-    content: any; // Simplified for new offline notes
-    timestamp: Timestamp;
-}
-
-export interface Summary {
-    id: string;
-    type: 'summary';
-    text: string;
-    originalText: string;
-    timestamp: Timestamp;
-}
-
-export interface QuestionSet {
-    id: string;
-    type: 'questions';
-    subject: string;
-    chapter: string;
-    difficulty: 'Easy' | 'Medium' | 'Hard';
-    questions: GeneratePracticeQuestionsOutput;
-    timestamp: Timestamp;
-}
-
-export type HistoryItem = Summary | QuestionSet;
-
 
 export interface Analysis {
     id: string;

@@ -12,7 +12,7 @@ import {
 import {
   summarizeSelectedText,
 } from '@/ai/flows/summarize-selected-text';
-import { saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
+import { saveHistory } from '@/lib/firestore';
 
 export async function getSummaryForText(text: string) {
   try {
@@ -33,12 +33,7 @@ export async function getChapterSummary(text: string): Promise<{ success: boolea
     const input = { chapterText: text };
     const result = await generateChapterSummary(input);
     
-    // Save the detailed summary to Firestore
-    await saveSummary({
-      text: result.summary,
-      type: 'detailed',
-      originalText: text,
-    });
+    await saveHistory('From text', 'summary');
 
     return { success: true, ...result };
   } catch (error) {
@@ -63,12 +58,7 @@ export async function getPracticeQuestions(
     };
     const result = await generatePracticeQuestions(input);
     
-    await saveQuestionSet({
-      subject,
-      chapter,
-      difficulty,
-      questions: result,
-    });
+    await saveHistory(chapter, 'practice');
 
     return { success: true, ...result };
   } catch (error) {
