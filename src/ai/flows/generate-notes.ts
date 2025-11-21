@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating study notes.
+ * @fileOverview A template-based flow for generating study notes.
  *
  * - generateNotes - A function that generates notes for a given subject and chapter.
  * - getGenerateNotesInputSchema - A function that returns the Zod schema for the input.
@@ -9,7 +9,6 @@
  * - GenerateNotesOutput - The return type for the generateNotes function.
  */
 
-import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 export async function getGenerateNotesInputSchema() {
@@ -45,37 +44,116 @@ export type GenerateNotesOutput = z.infer<typeof GenerateNotesOutputSchema>;
 export async function generateNotes(
   input: GenerateNotesInput
 ): Promise<GenerateNotesOutput> {
-  return generateNotesFlow(input);
+    const { subject: rawSubject, chapter: rawChapter } = input;
+    const subject = rawSubject.toLowerCase();
+    const chapter = rawChapter.charAt(0).toUpperCase() + rawChapter.slice(1);
+
+    let shortNotes = '';
+    let longNotes = '';
+    let definitions: { term: string; definition: string }[] = [];
+    let formulas: { formula: string; explanation: string }[] = [];
+    let examples: { example: string; explanation: string }[] = [];
+    let seePoints: string[] = [];
+
+    if (["science", "physics", "chemistry", "biology"].includes(subject)) {
+        shortNotes = `${chapter} is an important chapter in ${subject}. It explains the basic concepts related to ${chapter}.`;
+        longNotes = `This chapter helps us understand how ${chapter} works in the real world. It covers definitions, examples, formulas, and applications. 
+Students must focus on understanding the core ideas because they often appear in exams.`;
+        seePoints = [
+            `${chapter} is a fundamental concept in ${subject}.`,
+            'It explains important principles used in daily life.',
+            'Helps in solving numerical and conceptual questions.',
+            'Must prepare diagrams and examples for exams.',
+        ];
+        examples = [
+            {
+                example: `Example of ${chapter}`,
+                explanation: `A simple example of ${chapter} is used regularly in daily life and experiments.`
+            }
+        ];
+        formulas = [
+            {
+                formula: 'Formula (If applicable)',
+                explanation: 'If the chapter includes formulas, revision is important. Learn formula, units, and SI values.',
+            }
+        ];
+        definitions = [
+            {
+                term: `${chapter}`,
+                definition: `A core concept in ${subject}.`
+            }
+        ];
+
+    } else if (["math", "mathematics"].includes(subject)) {
+        shortNotes = `${chapter} is a chapter that includes formulas and numerical problems.`;
+        longNotes = `This chapter teaches the rules, formulas, properties, and methods required to solve problems. You must practice at least 10–15 numerical questions daily.`;
+        formulas = [
+            { formula: 'Area formulas', explanation: 'Formulas to calculate area.' },
+            { formula: 'Perimeter formulas', explanation: 'Formulas to calculate perimeter.' },
+            { formula: 'Algebra rules', explanation: 'Basic rules of algebra.' },
+            { formula: 'Equation solving methods', explanation: 'Methods for solving equations.' },
+            { formula: 'Identities (if chapter related)', explanation: 'Important mathematical identities.' },
+        ];
+        seePoints = [
+            'Remember the formula',
+            'Understand the steps',
+            'Practice similar types of problems',
+            'Check units in answers',
+        ];
+        examples = [
+            {
+                example: `Sample question for ${chapter}`,
+                explanation: `A sample question based on ${chapter} can be solved using the above rules.`
+            }
+        ];
+        definitions = [
+             {
+                term: `${chapter}`,
+                definition: `A core concept in ${subject}.`
+            }
+        ];
+
+    } else if (["computer", "ict", "cs", "computer science"].includes(subject)) {
+        shortNotes = `${chapter} is a basic concept in computer science that explains how computers work or how programs function.`;
+        longNotes = `This topic covers definitions, working principles, advantages, disadvantages, and real-life uses. 
+Important for SEE exam because it forms the foundation of digital technology.`;
+        seePoints = [
+            'Helps in understanding basic digital logic',
+            'Important for practical and theory exams',
+            'Often asked in short + long questions',
+        ];
+        examples = [
+            {
+                example: `Example of ${chapter}`,
+                explanation: 'An example related to ${chapter} includes daily use of computer devices and software.'
+            }
+        ];
+         definitions = [
+             {
+                term: `${chapter}`,
+                definition: `A core concept in ${subject}.`
+            }
+        ];
+        formulas = [];
+    } else {
+        shortNotes = `This chapter introduces important concepts in ${subject}.`;
+        longNotes = `It covers definitions, examples, and explanations needed for school-level exams.`;
+        seePoints = [
+            'Learn the main definitions',
+            'Understand the examples',
+            'Practice questions',
+        ];
+        examples = [];
+        formulas = [];
+        definitions = [];
+    }
+
+  return {
+    shortNotes: `📘 **Notes for ${subject} – ${chapter}**\n\n${shortNotes}\n\n✨ **These notes are auto-generated by EduGPT.**`,
+    longNotes: `📘 **Notes for ${subject} – ${chapter}**\n\n${longNotes}\n\n✨ **These notes are auto-generated by EduGPT.**`,
+    definitions,
+    formulas,
+    examples,
+    seePoints,
+  };
 }
-
-const prompt = ai.definePrompt({
-  name: 'generateNotesPrompt',
-  input: { schema: GenerateNotesInputSchema },
-  output: { schema: GenerateNotesOutputSchema },
-  prompt: `You are an expert educator creating study materials for a Class 9/10 student.
-Generate a complete set of study notes for the subject "{{subject}}", focusing on the chapter "{{chapter}}".
-
-Please provide the following sections, ensuring the output is clear, well-structured, and easy to understand:
-
-1.  **Short Notes:** Create a brief, point-form overview of the chapter's main topics. This should be perfect for quick revision. Use Markdown for lists.
-2.  **Long Notes:** Write a detailed and comprehensive explanation of all topics in the chapter. Use headings, subheadings, bold text, and lists with Markdown to structure the content logically.
-3.  **Definition List:** Identify and list important terms from the chapter with their clear and simple definitions.
-4.  **Formula List:** If the subject is Math or Science, list all relevant formulas. For each formula, provide a brief explanation of what it represents and the variables involved. If not applicable, return an empty array.
-5.  **Examples:** Provide a few worked-out examples that illustrate key concepts or problem-solving techniques. Explain each step of the example.
-6.  **Important for SEE Exam:** List key points, potential questions, and topics that are highly relevant for the Secondary Education Examination (SEE).
-
-Format all text-based outputs (shortNotes, longNotes) using Markdown for readability.
-`,
-});
-
-const generateNotesFlow = ai.defineFlow(
-  {
-    name: 'generateNotesFlow',
-    inputSchema: GenerateNotesInputSchema,
-    outputSchema: GenerateNotesOutputSchema,
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return output!;
-  }
-);
