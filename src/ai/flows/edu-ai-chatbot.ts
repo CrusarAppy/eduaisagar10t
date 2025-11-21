@@ -66,19 +66,22 @@ const prompt = ai.definePrompt(
   },
 );
 
-export const eduAiChatbotFlow = ai.defineFlow(
-  {
-    name: 'eduAiChatbotFlow',
-    inputSchema: EduAiChatbotInputSchema,
-    outputSchema: EduAiChatbotOutputSchema,
-    config: {
-      model: {
-        systemPrompt,
-      }
-    }
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return { response: output!.response };
-  }
-);
+export async function eduAiChatbotFlow(input: EduAiChatbotInput): Promise<EduAiChatbotOutput> {
+    const flow = ai.defineFlow(
+        {
+          name: 'eduAiChatbotFlow',
+          inputSchema: EduAiChatbotInputSchema,
+          outputSchema: EduAiChatbotOutputSchema,
+          config: {
+            model: {
+              systemPrompt,
+            }
+          }
+        },
+        async (input) => {
+          const { output } = await prompt(input);
+          return { response: output!.response };
+        }
+      );
+    return await flow(input);
+}

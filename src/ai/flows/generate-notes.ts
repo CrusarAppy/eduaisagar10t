@@ -3,25 +3,19 @@
  * @fileOverview A template-based flow for generating study notes.
  *
  * - generateNotes - A function that generates notes for a given subject and chapter.
- * - getGenerateNotesInputSchema - A function that returns the Zod schema for the input.
- * - getGenerateNotesOutputSchema - A function that returns the Zod schema for the output.
  * - GenerateNotesInput - The input type for the generateNotes function.
  * - GenerateNotesOutput - The return type for the generateNotes function.
  */
 
 import { z } from 'genkit';
 
-export async function getGenerateNotesInputSchema() {
-  return z.object({
+const GenerateNotesInputSchema = z.object({
     subject: z.string().describe('The subject of the notes.'),
     chapter: z.string().describe('The chapter for which to generate notes.'),
   });
-}
-export const GenerateNotesInputSchema = await getGenerateNotesInputSchema();
 export type GenerateNotesInput = z.infer<typeof GenerateNotesInputSchema>;
 
-export async function getGenerateNotesOutputSchema() {
-  return z.object({
+const GenerateNotesOutputSchema = z.object({
     shortNotes: z.string().describe('Concise notes for quick revision, formatted as Markdown.'),
     longNotes: z.string().describe('Detailed, comprehensive notes, formatted as Markdown.'),
     definitions: z
@@ -37,8 +31,6 @@ export async function getGenerateNotesOutputSchema() {
       .array(z.string())
       .describe('Important points specifically for the SEE exam.'),
   });
-}
-export const GenerateNotesOutputSchema = await getGenerateNotesOutputSchema();
 export type GenerateNotesOutput = z.infer<typeof GenerateNotesOutputSchema>;
 
 export async function generateNotes(
