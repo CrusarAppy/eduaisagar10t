@@ -7,9 +7,10 @@ import {
   serverTimestamp,
   writeBatch,
   getDocs,
+  limit,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Message, Note, Summary, QuestionSet } from './types';
+import type { Message, Note, Summary, QuestionSet, HistoryItem } from './types';
 
 // Hardcoded user ID for guest access
 const GUEST_USER_ID = 'guest_user';
@@ -96,4 +97,42 @@ export const saveQuestionSet = async (questionSetData: Omit<QuestionSet, 'id' | 
         ...questionSetData,
         timestamp: serverTimestamp(),
     });
+};
+
+// Get all history items (summaries and questions)
+export const getHistory = (callback: (items: HistoryItem[]) => void) => {
+  const summariesCol = collection(db, `users/${GUEST_USER_ID}/summaries`);
+  const questionsCol = collection(db, `users/${GUEST_USER_ID}/questions`);
+
+  const qSummaries = query(summariesCol, orderBy('timestamp', 'desc'), limit(20));
+  const qQuestions = query(questionsCol, orderBy('timestamp', 'desc'), limit(20));
+
+  const unsubSummaries = onSnapshot(qSummaries, () => combineResults());
+  const unsubQuestions = onSnapshot(qQuestions, () => combineResults());
+
+  const combineResults = async () => {
+    const [summariesSnap, questionsSnap] = await Promise.all([
+      getDocs(qSummaries),
+      getDocs(qQuestions),
+    ]);
+
+    const summaries = summariesSnap.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'summary' })) as Summary[];
+    const questions = questionsSnap.docs.map(doc => ({ ...doc.data(), id: doc.id, type: 'questions' })) as QuestionSet[];
+
+    const combined = [...summaries, ...questions];
+    
+    // Sort by timestamp descending
+    combined.sort((a, b) => b.timestamp.seconds - a.timestamp.seconds);
+    
+    callback(combined.slice(0, 40) as HistoryItem[]);
+  };
+
+  // Initial call
+  combineResults();
+
+  // Return a function to unsubscribe from both listeners
+  return () => {
+    unsubSummaries();
+    unsubQuestions();
+  };
 };

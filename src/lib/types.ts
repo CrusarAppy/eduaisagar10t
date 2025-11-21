@@ -19,20 +19,24 @@ export interface Note {
 
 export interface Summary {
     id: string;
+    type: 'summary';
     text: string;
-    type: 'short' | 'detailed';
     originalText: string;
     timestamp: Timestamp;
 }
 
 export interface QuestionSet {
     id: string;
+    type: 'questions';
     subject: string;
     chapter: string;
     difficulty: 'Easy' | 'Medium' | 'Hard';
     questions: GeneratePracticeQuestionsOutput;
     timestamp: Timestamp;
 }
+
+export type HistoryItem = Summary | QuestionSet;
+
 
 export interface Analysis {
     id: string;
