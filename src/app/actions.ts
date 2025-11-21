@@ -3,21 +3,17 @@
 import {
   generateChapterSummary,
   type GenerateChapterSummaryOutput,
-  GenerateChapterSummaryInputSchema
 } from '@/ai/flows/generate-chapter-summary';
 import {
   generateNotes,
   type GenerateNotesOutput,
-  GenerateNotesInputSchema
 } from '@/ai/flows/generate-notes';
 import {
   generatePracticeQuestions,
   type GeneratePracticeQuestionsOutput,
-  GeneratePracticeQuestionsInputSchema
 } from '@/ai/flows/generate-practice-questions';
 import {
   summarizeSelectedText,
-  SummarizeSelectedTextInputSchema,
 } from '@/ai/flows/summarize-selected-text';
 import { clearChatHistory, saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
 
