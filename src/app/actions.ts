@@ -15,17 +15,7 @@ import {
 import {
   summarizeSelectedText,
 } from '@/ai/flows/summarize-selected-text';
-import { clearChatHistory, saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
-
-export async function handleClearChat() {
-  try {
-    await clearChatHistory();
-    return { success: true };
-  } catch (error) {
-    console.error('Failed to clear chat:', error);
-    return { success: false, error: 'Could not clear chat history.' };
-  }
-}
+import { saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
 
 export async function getSummaryForText(text: string) {
   try {
