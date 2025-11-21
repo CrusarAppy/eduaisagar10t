@@ -39,7 +39,7 @@ export default function ChapterSummaryPage() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      chapterText: '',
+      chapterText: 'The wave is a disturbance that travels through a medium, transferring energy from one point to another without any permanent displacement of the medium itself. The main purpose of studying waves is to understand how energy is transmitted. A key feature of waves is their ability to exhibit phenomena like reflection, refraction, diffraction, and interference. The definition of a wave includes properties like amplitude, wavelength, frequency, and speed. The effect of a medium on a wave is significant, as it can change the wave\'s speed and wavelength. The cause of most waves is a vibration or oscillation.',
     },
   });
 
@@ -75,7 +75,7 @@ export default function ChapterSummaryPage() {
       <div>
         <h1 className="text-3xl font-bold">Chapter Summary</h1>
         <p className="text-muted-foreground">
-          Paste any text to generate a summary, keywords, and exam-focused points.
+          Paste any text to generate a summary based on keywords.
         </p>
       </div>
 
@@ -83,7 +83,7 @@ export default function ChapterSummaryPage() {
         <CardHeader>
           <CardTitle>Summarize Text</CardTitle>
           <CardDescription>
-            Paste the chapter content below.
+            Paste the chapter content below. A default text about 'Wave' from Science is provided.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -128,37 +128,10 @@ export default function ChapterSummaryPage() {
             <CardTitle>Generated Summary</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-2">Short Summary</h3>
-              <div className="prose max-w-none relative">
-                 <p>{summary.summaryShort}</p>
-                 <Button variant="ghost" size="icon" className="absolute top-0 right-0" onClick={() => handleCopy(summary.summaryShort)}>
-                    <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
              <div>
-              <h3 className="text-lg font-semibold mb-2">Detailed Summary</h3>
               <div className="prose max-w-none relative">
-                 <p>{summary.summaryDetailed}</p>
+                 <p dangerouslySetInnerHTML={{ __html: summary.summaryDetailed.replace(/\n/g, '<br />') }} />
                  <Button variant="ghost" size="icon" className="absolute top-0 right-0" onClick={() => handleCopy(summary.summaryDetailed)}>
-                    <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold mb-2">Important Keywords</h3>
-              <div className="flex flex-wrap gap-2">
-                {summary.keywords.map((keyword, index) => (
-                  <span key={index} className="bg-secondary text-secondary-foreground px-2 py-1 rounded-md text-sm">{keyword}</span>
-                ))}
-              </div>
-            </div>
-             <div>
-              <h3 className="text-lg font-semibold mb-2">Exam-focused Explanation</h3>
-              <div className="prose max-w-none relative">
-                <p>{summary.examExplanation}</p>
-                <Button variant="ghost" size="icon" className="absolute top-0 right-0" onClick={() => handleCopy(summary.examExplanation)}>
                     <Copy className="h-4 w-4" />
                 </Button>
               </div>

@@ -2,14 +2,13 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for generating chapter summaries.
+ * @fileOverview This file defines a keyword-based flow for generating chapter summaries.
  *
  * - generateChapterSummary - A function that generates a chapter summary based on user input.
  * - GenerateChapterSummaryInput - The input type for the generateChapterSummary function.
- * - GenerateChapterSummaryOutput - The return type for the generateChapterSummary function.
+ * - GenerateChapterSummaryOutput - The return type for the generateChaptersummary function.
  */
 
-import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const GenerateChapterSummaryInputSchema = z.object({
@@ -23,14 +22,12 @@ export type GenerateChapterSummaryInput = z.infer<
 >;
 
 const GenerateChapterSummaryOutputSchema = z.object({
-  summaryShort: z.string().describe('A concise summary of the chapter.'),
-  summaryDetailed: z.string().describe('A detailed summary of the chapter.'),
-  keywords: z.array(z.string()).describe('A list of important keywords.'),
-  examExplanation: z
-    .string()
-    .describe(
-      'An explanation of the topic focused on exam preparation.'
-    ),
+  summary: z.string().describe('The generated summary.'),
+  // Keeping the old structure to avoid breaking the UI for now, but will only populate summary.
+  summaryShort: z.string(),
+  summaryDetailed: z.string(),
+  keywords: z.array(z.string()),
+  examExplanation: z.string(),
 });
 
 export type GenerateChapterSummaryOutput = z.infer<
@@ -40,31 +37,45 @@ export type GenerateChapterSummaryOutput = z.infer<
 export async function generateChapterSummary(
   input: GenerateChapterSummaryInput
 ): Promise<GenerateChapterSummaryOutput> {
-  return generateChapterSummaryFlow(input);
+    const { chapterText } = input;
+
+    // --- STEP 1: Split into sentences ---
+    const sentences = chapterText.split(". ");
+
+    // --- STEP 2: Find important sentences ---
+    const keywords = ["important", "main", "key", "major", "purpose", "defines", "definition", "effect", "cause"];
+    let summary_sentences: string[] = [];
+
+    for (const s of sentences) {
+        for (const k of keywords) {
+            if (s.toLowerCase().includes(k)) {
+                summary_sentences.push(s);
+                break;
+            }
+        }
+    }
+
+    // If no keyword sentence found, take first 2 sentences
+    if (summary_sentences.length === 0 && sentences.length > 0) {
+        summary_sentences = sentences.slice(0, 2);
+    }
+    
+    // Remove duplicates
+    summary_sentences = [...new Set(summary_sentences)];
+
+    // --- STEP 3: Format summary ---
+    const summary = summary_sentences.map(s => `- ${s.trim()}`).join("\n");
+
+    // --- STEP 4: Final output ---
+    const final_output = `📘 Chapter Summary\n\n${summary}`;
+
+    // Return the summary in the expected object structure.
+    // We will only use `summaryDetailed` on the frontend for now.
+    return {
+        summary: final_output,
+        summaryShort: summary_sentences.slice(0,1).join('. '),
+        summaryDetailed: final_output,
+        keywords: [], // Keyword extraction is not part of the new logic
+        examExplanation: '' // Exam explanation is not part of the new logic
+    };
 }
-
-const prompt = ai.definePrompt({
-  name: 'generateChapterSummaryPrompt',
-  input: { schema: GenerateChapterSummaryInputSchema },
-  output: { schema: GenerateChapterSummaryOutputSchema },
-  prompt: `You are an expert academic assistant. Analyze the following text and provide:
-1.  A short, concise summary.
-2.  A more detailed summary.
-3.  A list of important keywords.
-4.  An explanation of the topic with a focus on what would be important for an exam.
-
-Text to analyze:
-{{{chapterText}}}`,
-});
-
-const generateChapterSummaryFlow = ai.defineFlow(
-  {
-    name: 'generateChapterSummaryFlow',
-    inputSchema: GenerateChapterSummaryInputSchema,
-    outputSchema: GenerateChapterSummaryOutputSchema,
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return output!;
-  }
-);
