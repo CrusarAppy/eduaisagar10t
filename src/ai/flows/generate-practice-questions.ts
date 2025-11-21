@@ -11,13 +11,17 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GeneratePracticeQuestionsInputSchema = z.object({
-  subject: z.string().describe('The subject of the questions.'),
-  chapter: z.string().describe('The chapter for which to generate questions.'),
-  difficulty: z
-    .enum(['Easy', 'Medium', 'Hard'])
-    .describe('The difficulty level of the questions.'),
-});
+export async function getGeneratePracticeQuestionsInputSchema() {
+  return z.object({
+    subject: z.string().describe('The subject of the questions.'),
+    chapter: z.string().describe('The chapter for which to generate questions.'),
+    difficulty: z
+      .enum(['Easy', 'Medium', 'Hard'])
+      .describe('The difficulty level of the questions.'),
+  });
+}
+export const GeneratePracticeQuestionsInputSchema = await getGeneratePracticeQuestionsInputSchema();
+
 
 export type GeneratePracticeQuestionsInput = z.infer<
   typeof GeneratePracticeQuestionsInputSchema
@@ -34,18 +38,22 @@ const QuestionAnswerSchema = z.object({
   answer: z.string(),
 });
 
-export const GeneratePracticeQuestionsOutputSchema = z.object({
-  mcqs: z.array(McqSchema).describe('Multiple choice questions.'),
-  shortQuestions: z
-    .array(QuestionAnswerSchema)
-    .describe('Short answer questions with solutions.'),
-  longQuestions: z
-    .array(QuestionAnswerSchema)
-    .describe('Long answer questions with solutions.'),
-  numericalProblems: z
-    .array(QuestionAnswerSchema)
-    .describe('Numerical problems with solutions (if applicable).'),
-});
+export async function getGeneratePracticeQuestionsOutputSchema() {
+  return z.object({
+    mcqs: z.array(McqSchema).describe('Multiple choice questions.'),
+    shortQuestions: z
+      .array(QuestionAnswerSchema)
+      .describe('Short answer questions with solutions.'),
+    longQuestions: z
+      .array(QuestionAnswerSchema)
+      .describe('Long answer questions with solutions.'),
+    numericalProblems: z
+      .array(QuestionAnswerSchema)
+      .describe('Numerical problems with solutions (if applicable).'),
+  });
+}
+export const GeneratePracticeQuestionsOutputSchema = await getGeneratePracticeQuestionsOutputSchema();
+
 
 export type GeneratePracticeQuestionsOutput = z.infer<
   typeof GeneratePracticeQuestionsOutputSchema

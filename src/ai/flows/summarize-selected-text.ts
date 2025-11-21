@@ -12,14 +12,22 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const SummarizeSelectedTextInputSchema = z.object({
-  selectedText: z.string().describe('The text selected by the user to summarize.'),
-});
+export async function getSummarizeSelectedTextInputSchema() {
+  return z.object({
+    selectedText: z.string().describe('The text selected by the user to summarize.'),
+  });
+}
+export const SummarizeSelectedTextInputSchema = await getSummarizeSelectedTextInputSchema();
+
 export type SummarizeSelectedTextInput = z.infer<typeof SummarizeSelectedTextInputSchema>;
 
-const SummarizeSelectedTextOutputSchema = z.object({
-  summary: z.string().describe('The summary of the selected text.'),
-});
+export async function getSummarizeSelectedTextOutputSchema() {
+  return z.object({
+    summary: z.string().describe('The summary of the selected text.'),
+  });
+}
+export const SummarizeSelectedTextOutputSchema = await getSummarizeSelectedTextOutputSchema();
+
 export type SummarizeSelectedTextOutput = z.infer<typeof SummarizeSelectedTextOutputSchema>;
 
 export async function summarizeSelectedText(input: SummarizeSelectedTextInput): Promise<SummarizeSelectedTextOutput> {

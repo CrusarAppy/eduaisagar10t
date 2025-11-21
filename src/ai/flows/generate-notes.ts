@@ -10,29 +10,37 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GenerateNotesInputSchema = z.object({
-  subject: z.string().describe('The subject of the notes.'),
-  chapter: z.string().describe('The chapter for which to generate notes.'),
-});
+export async function getGenerateNotesInputSchema() {
+  return z.object({
+    subject: z.string().describe('The subject of the notes.'),
+    chapter: z.string().describe('The chapter for which to generate notes.'),
+  });
+}
+export const GenerateNotesInputSchema = await getGenerateNotesInputSchema();
+
 
 export type GenerateNotesInput = z.infer<typeof GenerateNotesInputSchema>;
 
-export const GenerateNotesOutputSchema = z.object({
-  shortNotes: z.string().describe('Concise notes for quick revision, formatted as Markdown.'),
-  longNotes: z.string().describe('Detailed, comprehensive notes, formatted as Markdown.'),
-  definitions: z
-    .array(z.object({ term: z.string(), definition: z.string() }))
-    .describe('A list of key terms and their definitions.'),
-  formulas: z
-    .array(z.object({ formula: z.string(), explanation: z.string() }))
-    .describe('A list of important formulas and their explanations (if applicable).'),
-  examples: z
-    .array(z.object({ example: z.string(), explanation: z.string() }))
-    .describe('Illustrative examples to clarify concepts.'),
-  seePoints: z
-    .array(z.string())
-    .describe('Important points specifically for the SEE exam.'),
-});
+export async function getGenerateNotesOutputSchema() {
+  return z.object({
+    shortNotes: z.string().describe('Concise notes for quick revision, formatted as Markdown.'),
+    longNotes: z.string().describe('Detailed, comprehensive notes, formatted as Markdown.'),
+    definitions: z
+      .array(z.object({ term: z.string(), definition: z.string() }))
+      .describe('A list of key terms and their definitions.'),
+    formulas: z
+      .array(z.object({ formula: z.string(), explanation: z.string() }))
+      .describe('A list of important formulas and their explanations (if applicable).'),
+    examples: z
+      .array(z.object({ example: z.string(), explanation: z.string() }))
+      .describe('Illustrative examples to clarify concepts.'),
+    seePoints: z
+      .array(z.string())
+      .describe('Important points specifically for the SEE exam.'),
+  });
+}
+export const GenerateNotesOutputSchema = await getGenerateNotesOutputSchema();
+
 
 export type GenerateNotesOutput = z.infer<typeof GenerateNotesOutputSchema>;
 

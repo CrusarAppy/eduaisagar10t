@@ -2,22 +2,22 @@
 
 import {
   generateChapterSummary,
-  type GenerateChapterSummaryInput,
   type GenerateChapterSummaryOutput,
+  GenerateChapterSummaryInputSchema
 } from '@/ai/flows/generate-chapter-summary';
 import {
   generateNotes,
-  type GenerateNotesInput,
   type GenerateNotesOutput,
+  GenerateNotesInputSchema
 } from '@/ai/flows/generate-notes';
 import {
   generatePracticeQuestions,
-  type GeneratePracticeQuestionsInput,
   type GeneratePracticeQuestionsOutput,
+  GeneratePracticeQuestionsInputSchema
 } from '@/ai/flows/generate-practice-questions';
 import {
   summarizeSelectedText,
-  type SummarizeSelectedTextInput,
+  SummarizeSelectedTextInputSchema,
 } from '@/ai/flows/summarize-selected-text';
 import { clearChatHistory, saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
 
@@ -33,7 +33,7 @@ export async function handleClearChat() {
 
 export async function getSummaryForText(text: string) {
   try {
-    const input: SummarizeSelectedTextInput = { selectedText: text };
+    const input = { selectedText: text };
     const result = await summarizeSelectedText(input);
     return { success: true, summary: result.summary };
   } catch (error) {
@@ -47,7 +47,7 @@ export async function getSummaryForText(text: string) {
 
 export async function getChapterSummary(text: string): Promise<{ success: boolean } & (GenerateChapterSummaryOutput | { error: string })> {
   try {
-    const input: GenerateChapterSummaryInput = { chapterText: text };
+    const input = { chapterText: text };
     const result = await generateChapterSummary(input);
     
     // Save the detailed summary to Firestore
@@ -69,7 +69,7 @@ export async function getChapterSummary(text: string): Promise<{ success: boolea
 
 export async function getNotes(subject: string, chapter: string): Promise<{ success: boolean } & (GenerateNotesOutput | { error: string })> {
   try {
-    const input: GenerateNotesInput = { subject, chapter };
+    const input = { subject, chapter };
     const result = await generateNotes(input);
     
     await saveNote({
@@ -94,7 +94,7 @@ export async function getPracticeQuestions(
   difficulty: 'Easy' | 'Medium' | 'Hard'
 ): Promise<{ success: boolean } & (GeneratePracticeQuestionsOutput | { error: string })> {
   try {
-    const input: GeneratePracticeQuestionsInput = {
+    const input = {
       subject,
       chapter,
       difficulty,
