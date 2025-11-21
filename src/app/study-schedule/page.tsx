@@ -163,20 +163,20 @@ export default function StudySchedulePage() {
       )}
 
       {schedule && (
-        <div className="space-y-6">
-            <Card>
+        <div className="grid gap-6 md:grid-cols-2">
+            <Card className="flex flex-col">
                 <CardHeader>
                     <div className="flex items-center gap-2">
                         <ListTodo className="h-6 w-6 text-primary" />
                         <CardTitle>Your Daily Study Plan</CardTitle>
                     </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex-grow">
                     <Table>
                         <TableHeader>
                             <TableRow>
-                            <TableHead className="w-[25%]">Time</TableHead>
-                            <TableHead className="w-[25%]">Subject</TableHead>
+                            <TableHead className="w-[30%]">Time</TableHead>
+                            <TableHead className="w-[30%]">Subject</TableHead>
                             <TableHead>Task</TableHead>
                             </TableRow>
                         </TableHeader>
