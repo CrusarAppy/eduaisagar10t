@@ -14,7 +14,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export async function getGeneratePracticeQuestionsInputSchema() {
+export function getGeneratePracticeQuestionsInputSchema() {
   return z.object({
     subject: z.string().describe('The subject of the questions.'),
     chapter: z.string().describe('The chapter for which to generate questions.'),
@@ -23,7 +23,7 @@ export async function getGeneratePracticeQuestionsInputSchema() {
       .describe('The difficulty level of the questions.'),
   });
 }
-export const GeneratePracticeQuestionsInputSchema = await getGeneratePracticeQuestionsInputSchema();
+const GeneratePracticeQuestionsInputSchema = getGeneratePracticeQuestionsInputSchema();
 
 export type GeneratePracticeQuestionsInput = z.infer<
   typeof GeneratePracticeQuestionsInputSchema
@@ -40,7 +40,7 @@ const QuestionAnswerSchema = z.object({
   answer: z.string(),
 });
 
-export async function getGeneratePracticeQuestionsOutputSchema() {
+export function getGeneratePracticeQuestionsOutputSchema() {
   return z.object({
     mcqs: z.array(McqSchema).describe('Multiple choice questions.'),
     shortQuestions: z
@@ -54,7 +54,7 @@ export async function getGeneratePracticeQuestionsOutputSchema() {
       .describe('Numerical problems with solutions (if applicable).'),
   });
 }
-export const GeneratePracticeQuestionsOutputSchema = await getGeneratePracticeQuestionsOutputSchema();
+const GeneratePracticeQuestionsOutputSchema = getGeneratePracticeQuestionsOutputSchema();
 
 export type GeneratePracticeQuestionsOutput = z.infer<
   typeof GeneratePracticeQuestionsOutputSchema

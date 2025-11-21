@@ -3,7 +3,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export async function getEduAiChatbotInputSchema() {
+export function getEduAiChatbotInputSchema() {
   return z.object({
     history: z.array(z.object({
       role: z.enum(['user', 'model']),
@@ -11,16 +11,16 @@ export async function getEduAiChatbotInputSchema() {
     })).describe('The chat history.'),
   });
 }
-export const EduAiChatbotInputSchema = await getEduAiChatbotInputSchema();
+export const EduAiChatbotInputSchema = getEduAiChatbotInputSchema();
 
 export type EduAiChatbotInput = z.infer<typeof EduAiChatbotInputSchema>;
 
-export async function getEduAiChatbotOutputSchema() {
+export function getEduAiChatbotOutputSchema() {
   return z.object({
     response: z.string().describe('The AI-generated response.'),
   });
 }
-export const EduAiChatbotOutputSchema = await getEduAiChatbotOutputSchema();
+export const EduAiChatbotOutputSchema = getEduAiChatbotOutputSchema();
 
 export type EduAiChatbotOutput = z.infer<typeof EduAiChatbotOutputSchema>;
 

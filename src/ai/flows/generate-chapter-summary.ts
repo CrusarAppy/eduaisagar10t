@@ -14,20 +14,20 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export async function getGenerateChapterSummaryInputSchema() {
+export function getGenerateChapterSummaryInputSchema() {
   return z.object({
     chapterText: z
       .string()
       .describe('The text content of the chapter to be summarized.'),
   });
 }
-export const GenerateChapterSummaryInputSchema = await getGenerateChapterSummaryInputSchema();
+const GenerateChapterSummaryInputSchema = getGenerateChapterSummaryInputSchema();
 
 export type GenerateChapterSummaryInput = z.infer<
   typeof GenerateChapterSummaryInputSchema
 >;
 
-export async function getGenerateChapterSummaryOutputSchema() {
+export function getGenerateChapterSummaryOutputSchema() {
   return z.object({
     summaryShort: z.string().describe('A concise summary of the chapter.'),
     summaryDetailed: z.string().describe('A detailed summary of the chapter.'),
@@ -39,7 +39,7 @@ export async function getGenerateChapterSummaryOutputSchema() {
       ),
   });
 }
-export const GenerateChapterSummaryOutputSchema = await getGenerateChapterSummaryOutputSchema();
+const GenerateChapterSummaryOutputSchema = getGenerateChapterSummaryOutputSchema();
 
 export type GenerateChapterSummaryOutput = z.infer<
   typeof GenerateChapterSummaryOutputSchema
