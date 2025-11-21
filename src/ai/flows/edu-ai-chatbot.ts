@@ -3,24 +3,18 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export function getEduAiChatbotInputSchema() {
-  return z.object({
-    history: z.array(z.object({
-      role: z.enum(['user', 'model']),
-      content: z.array(z.object({ text: z.string() })),
-    })).describe('The chat history.'),
-  });
-}
-export const EduAiChatbotInputSchema = getEduAiChatbotInputSchema();
+export const EduAiChatbotInputSchema = z.object({
+  history: z.array(z.object({
+    role: z.enum(['user', 'model']),
+    content: z.array(z.object({ text: z.string() })),
+  })).describe('The chat history.'),
+});
 
 export type EduAiChatbotInput = z.infer<typeof EduAiChatbotInputSchema>;
 
-export function getEduAiChatbotOutputSchema() {
-  return z.object({
-    response: z.string().describe('The AI-generated response.'),
-  });
-}
-export const EduAiChatbotOutputSchema = getEduAiChatbotOutputSchema();
+export const EduAiChatbotOutputSchema = z.object({
+  response: z.string().describe('The AI-generated response.'),
+});
 
 export type EduAiChatbotOutput = z.infer<typeof EduAiChatbotOutputSchema>;
 

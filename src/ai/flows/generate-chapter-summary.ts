@@ -5,8 +5,6 @@
  * @fileOverview This file defines a Genkit flow for generating chapter summaries.
  *
  * - generateChapterSummary - A function that generates a chapter summary based on user input.
- * - getGenerateChapterSummaryInputSchema - A function that returns the Zod schema for the input.
- * - getGenerateChapterSummaryOutputSchema - A function that returns the Zod schema for the output.
  * - GenerateChapterSummaryInput - The input type for the generateChapterSummary function.
  * - GenerateChapterSummaryOutput - The return type for the generateChapterSummary function.
  */
@@ -14,32 +12,26 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export function getGenerateChapterSummaryInputSchema() {
-  return z.object({
-    chapterText: z
-      .string()
-      .describe('The text content of the chapter to be summarized.'),
-  });
-}
-const GenerateChapterSummaryInputSchema = getGenerateChapterSummaryInputSchema();
+const GenerateChapterSummaryInputSchema = z.object({
+  chapterText: z
+    .string()
+    .describe('The text content of the chapter to be summarized.'),
+});
 
 export type GenerateChapterSummaryInput = z.infer<
   typeof GenerateChapterSummaryInputSchema
 >;
 
-export function getGenerateChapterSummaryOutputSchema() {
-  return z.object({
-    summaryShort: z.string().describe('A concise summary of the chapter.'),
-    summaryDetailed: z.string().describe('A detailed summary of the chapter.'),
-    keywords: z.array(z.string()).describe('A list of important keywords.'),
-    examExplanation: z
-      .string()
-      .describe(
-        'An explanation of the topic focused on exam preparation.'
-      ),
-  });
-}
-const GenerateChapterSummaryOutputSchema = getGenerateChapterSummaryOutputSchema();
+const GenerateChapterSummaryOutputSchema = z.object({
+  summaryShort: z.string().describe('A concise summary of the chapter.'),
+  summaryDetailed: z.string().describe('A detailed summary of the chapter.'),
+  keywords: z.array(z.string()).describe('A list of important keywords.'),
+  examExplanation: z
+    .string()
+    .describe(
+      'An explanation of the topic focused on exam preparation.'
+    ),
+});
 
 export type GenerateChapterSummaryOutput = z.infer<
   typeof GenerateChapterSummaryOutputSchema

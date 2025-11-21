@@ -5,8 +5,6 @@
  * @fileOverview A flow that summarizes selected text.
  *
  * - summarizeSelectedText - A function that handles the text summarization process.
- * - getSummarizeSelectedTextInputSchema - A function that returns the Zod schema for the input.
- * - getSummarizeSelectedTextOutputSchema - A function that returns the Zod schema for the output.
  * - SummarizeSelectedTextInput - The input type for the summarizeSelectedText function.
  * - SummarizeSelectedTextOutput - The return type for the summarizeSelectedText function.
  */
@@ -14,20 +12,14 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export function getSummarizeSelectedTextInputSchema() {
-  return z.object({
-    selectedText: z.string().describe('The text selected by the user to summarize.'),
-  });
-}
-const SummarizeSelectedTextInputSchema = getSummarizeSelectedTextInputSchema();
+const SummarizeSelectedTextInputSchema = z.object({
+  selectedText: z.string().describe('The text selected by the user to summarize.'),
+});
 export type SummarizeSelectedTextInput = z.infer<typeof SummarizeSelectedTextInputSchema>;
 
-export function getSummarizeSelectedTextOutputSchema() {
-  return z.object({
-    summary: z.string().describe('The summary of the selected text.'),
-  });
-}
-const SummarizeSelectedTextOutputSchema = getSummarizeSelectedTextOutputSchema();
+const SummarizeSelectedTextOutputSchema = z.object({
+  summary: z.string().describe('The summary of the selected text.'),
+});
 export type SummarizeSelectedTextOutput = z.infer<typeof SummarizeSelectedTextOutputSchema>;
 
 export async function summarizeSelectedText(input: SummarizeSelectedTextInput): Promise<SummarizeSelectedTextOutput> {
