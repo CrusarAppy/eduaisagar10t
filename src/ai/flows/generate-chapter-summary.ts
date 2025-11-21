@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -20,7 +21,7 @@ export async function getGenerateChapterSummaryInputSchema() {
       .describe('The text content of the chapter to be summarized.'),
   });
 }
-export const GenerateChapterSummaryInputSchema = getGenerateChapterSummaryInputSchema();
+export const GenerateChapterSummaryInputSchema = await getGenerateChapterSummaryInputSchema();
 
 export type GenerateChapterSummaryInput = z.infer<
   typeof GenerateChapterSummaryInputSchema
@@ -38,7 +39,7 @@ export async function getGenerateChapterSummaryOutputSchema() {
       ),
   });
 }
-export const GenerateChapterSummaryOutputSchema = getGenerateChapterSummaryOutputSchema();
+export const GenerateChapterSummaryOutputSchema = await getGenerateChapterSummaryOutputSchema();
 
 export type GenerateChapterSummaryOutput = z.infer<
   typeof GenerateChapterSummaryOutputSchema
