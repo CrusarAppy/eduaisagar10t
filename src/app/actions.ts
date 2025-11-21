@@ -14,6 +14,10 @@ import {
   type GeneratePracticeQuestionsOutput,
 } from '@/ai/flows/generate-practice-questions';
 import {
+    generateStudySchedule,
+    type GenerateStudyScheduleOutput,
+} from '@/ai/flows/generate-study-schedule';
+import {
   summarizeSelectedText,
 } from '@/ai/flows/summarize-selected-text';
 import { saveNote, saveQuestionSet, saveSummary } from '@/lib/firestore';
@@ -39,7 +43,7 @@ export async function getChapterSummary(text: string): Promise<{ success: boolea
     
     // Save the detailed summary to Firestore
     await saveSummary({
-      text: result.summaryDetailed,
+      text: result.summary,
       type: 'detailed',
       originalText: text,
     });
@@ -103,4 +107,23 @@ export async function getPracticeQuestions(
       error: 'Sorry, I could not generate practice questions.',
     };
   }
+}
+
+export async function getStudySchedule(
+    subjects: string[],
+    hoursPerDay: number,
+    goal: string,
+): Promise<{ success: boolean } & (GenerateStudyScheduleOutput | { error: string })> {
+    try {
+        const input = { subjects, hoursPerDay, goal };
+        const result = await generateStudySchedule(input);
+        // Note: We are not saving the schedule to Firestore in this version.
+        return { success: true, ...result };
+    } catch (error) {
+        console.error('Study schedule generation error:', error);
+        return {
+            success: false,
+            error: 'Sorry, I could not generate a study schedule.',
+        };
+    }
 }
