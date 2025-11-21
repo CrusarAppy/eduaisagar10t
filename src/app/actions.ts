@@ -1,31 +1,22 @@
 'use server';
 
-import { eduAiChatbotFlow, type EduAiChatbotInput } from '@/ai/flows/edu-ai-chatbot';
+import {
+  generateChapterSummary,
+  type GenerateChapterSummaryInput,
+} from '@/ai/flows/generate-chapter-summary';
+import {
+  generateNotes,
+  type GenerateNotesInput,
+} from '@/ai/flows/generate-notes';
+import {
+  generatePracticeQuestions,
+  type GeneratePracticeQuestionsInput,
+} from '@/ai/flows/generate-practice-questions';
+import {
+  summarizeSelectedText,
+  type SummarizeSelectedTextInput,
+} from '@/ai/flows/summarize-selected-text';
 import { clearChatHistory } from '@/lib/firestore';
-import type { Message } from '@/lib/types';
-import { summarizeSelectedText, type SummarizeSelectedTextInput } from '@/ai/flows/summarize-selected-text';
-
-
-function formatHistoryForAI(history: Message[]): EduAiChatbotInput['history'] {
-  return history.map((msg) => ({
-    role: msg.sender === 'user' ? 'user' : 'model',
-    content: [{ text: msg.text }],
-  }));
-}
-
-export async function getAiResponse(history: Message[]) {
-  try {
-    const aiInput = { history: formatHistoryForAI(history) };
-    const result = await eduAiChatbotFlow(aiInput);
-    return { success: true, response: result.response };
-  } catch (error) {
-    console.error('AI response error:', error);
-    return {
-      success: false,
-      error: 'Sorry, I encountered an error. Please try again.',
-    };
-  }
-}
 
 export async function handleClearChat(userId: string) {
   try {
@@ -38,15 +29,65 @@ export async function handleClearChat(userId: string) {
 }
 
 export async function getSummaryForText(text: string) {
-    try {
-      const input: SummarizeSelectedTextInput = { selectedText: text };
-      const result = await summarizeSelectedText(input);
-      return { success: true, summary: result.summary };
-    } catch (error) {
-      console.error('Summarization error:', error);
-      return {
-        success: false,
-        error: 'Sorry, I could not summarize the text.',
-      };
-    }
+  try {
+    const input: SummarizeSelectedTextInput = { selectedText: text };
+    const result = await summarizeSelectedText(input);
+    return { success: true, summary: result.summary };
+  } catch (error) {
+    console.error('Summarization error:', error);
+    return {
+      success: false,
+      error: 'Sorry, I could not summarize the text.',
+    };
   }
+}
+
+export async function getChapterSummary(text: string) {
+  try {
+    const input: GenerateChapterSummaryInput = { chapterText: text };
+    const result = await generateChapterSummary(input);
+    return { success: true, ...result };
+  } catch (error) {
+    console.error('Chapter summarization error:', error);
+    return {
+      success: false,
+      error: 'Sorry, I could not summarize the chapter.',
+    };
+  }
+}
+
+export async function getNotes(subject: string, chapter: string) {
+  try {
+    const input: GenerateNotesInput = { subject, chapter };
+    const result = await generateNotes(input);
+    return { success: true, ...result };
+  } catch (error) {
+    console.error('Notes generation error:', error);
+    return {
+      success: false,
+      error: 'Sorry, I could not generate notes.',
+    };
+  }
+}
+
+export async function getPracticeQuestions(
+  subject: string,
+  chapter: string,
+  difficulty: 'Easy' | 'Medium' | 'Hard'
+) {
+  try {
+    const input: GeneratePracticeQuestionsInput = {
+      subject,
+      chapter,
+      difficulty,
+    };
+    const result = await generatePracticeQuestions(input);
+    return { success: true, ...result };
+  } catch (error) {
+    console.error('Practice questions generation error:', error);
+    return {
+      success: false,
+      error: 'Sorry, I could not generate practice questions.',
+    };
+  }
+}

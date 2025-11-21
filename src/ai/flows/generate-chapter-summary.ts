@@ -2,28 +2,39 @@
 
 /**
  * @fileOverview This file defines a Genkit flow for generating chapter summaries.
- * 
+ *
  * - generateChapterSummary - A function that generates a chapter summary based on user input.
  * - GenerateChapterSummaryInput - The input type for the generateChapterSummary function.
  * - GenerateChapterSummaryOutput - The return type for the generateChapterSummary function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
-const GenerateChapterSummaryInputSchema = z.object({
+export const GenerateChapterSummaryInputSchema = z.object({
   chapterText: z
     .string()
     .describe('The text content of the chapter to be summarized.'),
 });
 
-export type GenerateChapterSummaryInput = z.infer<typeof GenerateChapterSummaryInputSchema>;
+export type GenerateChapterSummaryInput = z.infer<
+  typeof GenerateChapterSummaryInputSchema
+>;
 
-const GenerateChapterSummaryOutputSchema = z.object({
-  summary: z.string().describe('A concise summary of the chapter.'),
+export const GenerateChapterSummaryOutputSchema = z.object({
+  summaryShort: z.string().describe('A concise summary of the chapter.'),
+  summaryDetailed: z.string().describe('A detailed summary of the chapter.'),
+  keywords: z.array(z.string()).describe('A list of important keywords.'),
+  examExplanation: z
+    .string()
+    .describe(
+      'An explanation of the topic focused on exam preparation.'
+    ),
 });
 
-export type GenerateChapterSummaryOutput = z.infer<typeof GenerateChapterSummaryOutputSchema>;
+export type GenerateChapterSummaryOutput = z.infer<
+  typeof GenerateChapterSummaryOutputSchema
+>;
 
 export async function generateChapterSummary(
   input: GenerateChapterSummaryInput
@@ -33,9 +44,16 @@ export async function generateChapterSummary(
 
 const prompt = ai.definePrompt({
   name: 'generateChapterSummaryPrompt',
-  input: {schema: GenerateChapterSummaryInputSchema},
-  output: {schema: GenerateChapterSummaryOutputSchema},
-  prompt: `You are an expert summarizer. Please provide a concise summary of the following chapter text:\n\n  {{chapterText}}`,
+  input: { schema: GenerateChapterSummaryInputSchema },
+  output: { schema: GenerateChapterSummaryOutputSchema },
+  prompt: `You are an expert academic assistant. Analyze the following text and provide:
+1.  A short, concise summary.
+2.  A more detailed summary.
+3.  A list of important keywords.
+4.  An explanation of the topic with a focus on what would be important for an exam.
+
+Text to analyze:
+{{{chapterText}}}`,
 });
 
 const generateChapterSummaryFlow = ai.defineFlow(
@@ -44,8 +62,8 @@ const generateChapterSummaryFlow = ai.defineFlow(
     inputSchema: GenerateChapterSummaryInputSchema,
     outputSchema: GenerateChapterSummaryOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await prompt(input);
     return output!;
   }
 );

@@ -8,25 +8,43 @@
  * - GeneratePracticeQuestionsOutput - The return type for the generatePracticeQuestions function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
-const GeneratePracticeQuestionsInputSchema = z.object({
-  topic: z.string().describe('The topic for which to generate practice questions.'),
-  numQuestions: z
-    .number()
-    .min(1)
-    .max(10)
-    .default(5)
-    .describe('The number of practice questions to generate.'),
+export const GeneratePracticeQuestionsInputSchema = z.object({
+  subject: z.string().describe('The subject of the questions.'),
+  chapter: z.string().describe('The chapter for which to generate questions.'),
+  difficulty: z
+    .enum(['Easy', 'Medium', 'Hard'])
+    .describe('The difficulty level of the questions.'),
 });
 
 export type GeneratePracticeQuestionsInput = z.infer<
   typeof GeneratePracticeQuestionsInputSchema
 >;
 
-const GeneratePracticeQuestionsOutputSchema = z.object({
-  questions: z.array(z.string()).describe('The generated practice questions.'),
+const McqSchema = z.object({
+  question: z.string(),
+  options: z.array(z.string()),
+  answer: z.string(),
+});
+
+const QuestionAnswerSchema = z.object({
+  question: z.string(),
+  answer: z.string(),
+});
+
+export const GeneratePracticeQuestionsOutputSchema = z.object({
+  mcqs: z.array(McqSchema).describe('Multiple choice questions.'),
+  shortQuestions: z
+    .array(QuestionAnswerSchema)
+    .describe('Short answer questions with solutions.'),
+  longQuestions: z
+    .array(QuestionAnswerSchema)
+    .describe('Long answer questions with solutions.'),
+  numericalProblems: z
+    .array(QuestionAnswerSchema)
+    .describe('Numerical problems with solutions (if applicable).'),
 });
 
 export type GeneratePracticeQuestionsOutput = z.infer<
@@ -41,19 +59,19 @@ export async function generatePracticeQuestions(
 
 const prompt = ai.definePrompt({
   name: 'generatePracticeQuestionsPrompt',
-  input: {schema: GeneratePracticeQuestionsInputSchema},
-  output: {schema: GeneratePracticeQuestionsOutputSchema},
-  prompt: `You are a helpful assistant that generates practice questions for students.
+  input: { schema: GeneratePracticeQuestionsInputSchema },
+  output: { schema: GeneratePracticeQuestionsOutputSchema },
+  prompt: `You are a helpful assistant that generates practice questions for students for subject: {{subject}}.
 
-  Generate {{numQuestions}} practice questions about the topic: {{topic}}.\n  Return the questions as a list.
+  Generate a set of practice questions for the chapter: "{{chapter}}" with a difficulty level of "{{difficulty}}".
 
-  Example:
-  Topic: Photosynthesis
-  Number of questions: 3
-  Questions:
-  1. What are the reactants and products of photosynthesis?
-  2. Explain the role of chlorophyll in photosynthesis.
-  3. Describe the two main stages of photosynthesis.
+  Include the following types of questions:
+  1. Multiple Choice Questions (MCQs)
+  2. Short Questions
+  3. Long Questions
+  4. Numerical Problems (if the subject is Math or Science, otherwise return an empty array)
+
+  Provide answers and solutions for all questions.
   `,
 });
 
@@ -63,8 +81,8 @@ const generatePracticeQuestionsFlow = ai.defineFlow(
     inputSchema: GeneratePracticeQuestionsInputSchema,
     outputSchema: GeneratePracticeQuestionsOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async (input) => {
+    const { output } = await prompt(input);
     return output!;
   }
 );
