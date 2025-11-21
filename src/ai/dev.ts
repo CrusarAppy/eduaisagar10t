@@ -8,4 +8,3 @@ import '@/ai/flows/generate-chapter-summary.ts';
 import '@/ai/flows/generate-practice-questions.ts';
 import '@/ai/flows/summarize-selected-text.ts';
 import '@/ai/flows/generate-notes.ts';
-import '@/ai/flows/generate-study-schedule.ts';
