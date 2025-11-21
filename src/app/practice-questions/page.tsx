@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -22,73 +21,90 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
-import { getPracticeQuestions, type GeneratePracticeQuestionsOutput } from '@/app/actions';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { FileQuestion } from 'lucide-react';
+
+const questionsDb: Record<string, string[]> = {
+  "computer network": [
+    "1. What is a computer network?",
+    "2. Write any two advantages of computer networks.",
+    "3. Define LAN, MAN, and WAN.",
+    "4. What is resource sharing?",
+    "5. Name any two uses of computer networks."
+  ],
+  "internet": [
+    "1. What is the Internet?",
+    "2. Write any two uses of the Internet.",
+    "3. What is WWW?",
+    "4. What are internet services? Name any two.",
+    "5. Write any two disadvantages of the Internet."
+  ],
+  "artificial intelligence": [
+    "1. What is Artificial Intelligence?",
+    "2. Write any two examples of AI.",
+    "3. What are the functions of AI?",
+    "4. Define machine learning.",
+    "5. Where is AI used in daily life?"
+  ],
+  "stack": [
+    "1. What is a stack?",
+    "2. What does LIFO stand for?",
+    "3. Write any two stack operations.",
+    "4. Give one real-life example of a stack.",
+    "5. What is push()?"
+  ],
+  "class and object": [
+    "1. What is a class in C++?",
+    "2. Define an object.",
+    "3. Write any difference between class and object.",
+    "4. What is data member?",
+    "5. What is member function?"
+  ]
+};
+
+function getPracticeQuestions(topic: string): string[] | string {
+  const normalizedTopic = topic.toLowerCase().trim();
+  if (questionsDb[normalizedTopic]) {
+    return questionsDb[normalizedTopic];
+  }
+  return "❌ Sorry, practice questions for this topic are not available.";
+}
+
 
 const formSchema = z.object({
-  subject: z.string().min(2, { message: 'Subject must be at least 2 characters.' }),
-  chapter: z.string().min(2, { message: 'Chapter must be at least 2 characters.' }),
-  difficulty: z.enum(['Easy', 'Medium', 'Hard']),
+  topic: z.string().min(2, { message: 'Topic must be at least 2 characters.' }),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
 export default function PracticeQuestionsPage() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [questions, setQuestions] = useState<GeneratePracticeQuestionsOutput | null>(null);
-  const { toast } = useToast();
+  const [questions, setQuestions] = useState<string[] | string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      subject: '',
-      chapter: '',
-      difficulty: 'Medium',
+      topic: '',
     },
   });
 
-  const onSubmit: SubmitHandler<FormData> = async (data) => {
-    setIsLoading(true);
-    setQuestions(null);
-    const result = await getPracticeQuestions(data.subject, data.chapter, data.difficulty);
-    if (result.success) {
-      setQuestions(result);
-      toast({
-        title: 'Questions Generated!',
-        description: 'Your practice questions are ready.',
-      });
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: result.error,
-      });
-    }
-    setIsLoading(false);
+  const onSubmit: SubmitHandler<FormData> = (data) => {
+    const result = getPracticeQuestions(data.topic);
+    setQuestions(result);
   };
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">Practice Questions Generator</h1>
+        <h1 className="text-3xl font-bold">Offline Practice Questions</h1>
         <p className="text-muted-foreground">
-          Create practice questions for any chapter and difficulty level.
+          Look up practice questions for various topics.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Generate Questions</CardTitle>
+          <CardTitle>Find Questions</CardTitle>
           <CardDescription>
-            Select your subject, chapter, and difficulty.
+            Enter a topic like "internet" or "stack" to find questions.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -96,131 +112,45 @@ export default function PracticeQuestionsPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="subject"
+                name="topic"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Subject</FormLabel>
+                    <FormLabel>Topic</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Math" {...field} />
+                      <Input placeholder="e.g., Computer Network" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="chapter"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Chapter</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Algebra" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="difficulty"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Difficulty</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a difficulty" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Easy">Easy</SelectItem>
-                        <SelectItem value="Medium">Medium</SelectItem>
-                        <SelectItem value="Hard">Hard</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Generate Questions
+              <Button type="submit">
+                Find Questions
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
 
-      {isLoading && (
-         <div className="flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="ml-2">Generating your questions, please wait...</p>
-        </div>
-      )}
-
       {questions && (
         <Card>
           <CardHeader>
-            <CardTitle>Generated Practice Questions</CardTitle>
+             <div className="flex items-center gap-2">
+                <FileQuestion className="h-6 w-6 text-primary" />
+                <CardTitle>Practice Questions</CardTitle>
+            </div>
           </CardHeader>
           <CardContent>
-            <Accordion type="multiple" className="w-full">
-              {questions.mcqs.length > 0 && (
-                <AccordionItem value="mcqs">
-                  <AccordionTrigger className="text-lg font-semibold">Multiple Choice Questions</AccordionTrigger>
-                  <AccordionContent>
-                    {questions.mcqs.map((mcq, index) => (
-                      <div key={index} className="mb-4">
-                        <p><strong>Q:</strong> {mcq.question}</p>
-                        <ul className="list-disc pl-5">
-                          {mcq.options.map((opt, i) => <li key={i}>{opt}</li>)}
-                        </ul>
-                        <p className="text-green-600"><strong>Answer:</strong> {mcq.answer}</p>
-                      </div>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-              {questions.shortQuestions.length > 0 && (
-                <AccordionItem value="short-questions">
-                  <AccordionTrigger className="text-lg font-semibold">Short Questions</AccordionTrigger>
-                  <AccordionContent>
-                    {questions.shortQuestions.map((q, index) => (
-                      <div key={index} className="mb-4">
-                        <p><strong>Q:</strong> {q.question}</p>
-                        <p className="text-green-600"><strong>Answer:</strong> {q.answer}</p>
-                      </div>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-               {questions.longQuestions.length > 0 && (
-                <AccordionItem value="long-questions">
-                  <AccordionTrigger className="text-lg font-semibold">Long Questions</AccordionTrigger>
-                  <AccordionContent>
-                    {questions.longQuestions.map((q, index) => (
-                      <div key={index} className="mb-4">
-                        <p><strong>Q:</strong> {q.question}</p>
-                        <p className="text-green-600"><strong>Answer:</strong><br/> <span dangerouslySetInnerHTML={{ __html: q.answer.replace(/\n/g, '<br />') }}/></p>
-                      </div>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-              {questions.numericalProblems.length > 0 && (
-                <AccordionItem value="numerical-problems">
-                  <AccordionTrigger className="text-lg font-semibold">Numerical Problems</AccordionTrigger>
-                  <AccordionContent>
-                    {questions.numericalProblems.map((q, index) => (
-                      <div key={index} className="mb-4">
-                        <p><strong>Q:</strong> {q.question}</p>
-                        <p className="text-green-600"><strong>Answer:</strong><br/> <span dangerouslySetInnerHTML={{ __html: q.answer.replace(/\n/g, '<br />') }}/></p>
-                      </div>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              )}
-            </Accordion>
+            {typeof questions === 'string' ? (
+              <p>{questions}</p>
+            ) : (
+              <div className="prose max-w-none">
+                <ul className="list-none p-0">
+                  {questions.map((q, index) => (
+                    <li key={index} className="mb-2">{q}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
